@@ -113,7 +113,10 @@ final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             else { complete(id, ok:false, value:["message":"Accessory write failed","name":"NetworkError"]) }
         case "close":
             guard let key = args.first as? String else { complete(id,ok:true,value:NSNull()); return }
-            sessions.removeValue(forKey:key)?.disconnect(); complete(id,ok:true,value:NSNull())
+            if let session = sessions.removeValue(forKey: key) {
+    session.inputStream?.close()
+    session.outputStream?.close()
+}
         default: complete(id,ok:false,value:["message":"Unsupported native bridge call: \(method)","name":"NotSupportedError"])
         }
     }
